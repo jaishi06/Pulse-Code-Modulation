@@ -2,57 +2,76 @@
 # Aim
 Write a simple Python program for the modulation and demodulation of PCM, and DM.
 # Tools required
-Python colab.
+Python: A versatile programming language used for scientific computing and signal processing. NumPy: A powerful numerical library in Python for performing array-based operations and mathematical computations. Matplotlib: A plotting library for generating high-quality graphs and visualizations of data, essentialfor demonstrating the sampling process.
 # Program
-```
+# PCM import matplotlib.pyplot as plt
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Signal parameters
-fs, f, T = 5000, 20, 0.5
-t = np.arange(0, T, 1/fs)
-msg = np.sin(2*np.pi*f*t)
 
-# -------- Clock Signal --------
-clk = np.sign(np.sin(2*np.pi*100*t))
+# Parameters
+sampling_rate = 5000  # Sampling rate (samples per second)
+frequency = 50  # Frequency of the message signal (analog signal)
+duration = 0.1  # Duration of the signal in seconds
+quantization_levels = 16  # Number of quantization levels (PCM resolution)
 
-# -------- PCM --------
-L = 16
-step = (msg.max()-msg.min())/L
-pcm = np.round(msg/step)*step
-pcm_demod = pcm  # Ideal reconstruction
+# Generate time vector
+t = np.linspace(0, duration, int(sampling_rate * duration), endpoint=False)
 
-# -------- Delta Modulation --------
-delta = 0.05
-dm = [0]
-steps = []
+# Generate message signal (analog signal)
+message_signal = np.sin(2 * np.pi * frequency * t)
 
-for s in msg:
-    step = delta if s > dm[-1] else -delta
-    steps.append(step)
-    dm.append(dm[-1] + step)
+# Generate clock signal (sampling clock) with higher frequency than before
+clock_signal = np.sign(np.sin(2 * np.pi * 200 * t))  # Increased clock frequency to 200 Hz
 
-dm_demod = np.cumsum([0] + steps)
+# Quantize the message signal
+quantization_step = (max(message_signal) - min(message_signal)) / quantization_levels
+quantized_signal = np.round(message_signal / quantization_step) * quantization_step
 
-# -------- Plot --------
-plt.figure(figsize=(10,10))
+# Simulate the PCM modulated signal (digital representation)
+pcm_signal = (quantized_signal - min(quantized_signal)) / quantization_step
+pcm_signal = pcm_signal.astype(int)
 
-plt.subplot(611); plt.plot(t,msg); plt.title("Analog Signal"); plt.grid()
-plt.subplot(612); plt.plot(t,clk); plt.title("Clock Signal"); plt.grid()
-plt.subplot(613); plt.step(t,pcm); plt.title("PCM Signal"); plt.grid()
-plt.subplot(614); plt.plot(t,pcm_demod,'r--'); plt.title("PCM Demodulated"); plt.grid()
-plt.subplot(615); plt.step(t,dm[:-1]); plt.title("Delta Modulation"); plt.grid()
-plt.subplot(616); plt.plot(t,dm_demod[:-1],'g--'); plt.title("DM Demodulation"); plt.grid()
+# Plotting the results
+plt.figure(figsize=(12, 10))
+
+# Plot message signal
+plt.subplot(4, 1, 1)
+plt.plot(t, message_signal, label="Message Signal (Analog)", color='blue')
+plt.title("Message Signal (Analog)")
+plt.xlabel("Time [s]")
+plt.ylabel("Amplitude")
+plt.grid(True)
+
+# Plot clock signal (higher frequency)
+plt.subplot(4, 1, 2)
+plt.plot(t, clock_signal, label="Clock Signal (Increased Frequency)", color='green')
+plt.title("Clock Signal (Increased Frequency)")
+plt.xlabel("Time [s]")
+plt.ylabel("Amplitude")
+plt.grid(True)
+
+# Plot PCM modulated signal (quantized)
+plt.subplot(4, 1, 3)
+plt.step(t, quantized_signal, label="PCM Modulated Signal", color='red')
+plt.title("PCM Modulated Signal (Quantized)")
+plt.xlabel("Time [s]")
+plt.ylabel("Amplitude")
+plt.grid(True)
+
+# Plot 'PCM Demodulation'
+plt.subplot(4, 1, 4)
+plt.plot(t, quantized_signal, label="Signal Demodulation", color='purple', linestyle='--')
+plt.title("Signal Without Demodulation")
+plt.xlabel("Time [s]")
+plt.ylabel("Amplitude")
+plt.grid(True)
 
 plt.tight_layout()
 plt.show()
-```
 # Output Waveform
-
-<img width="1036" height="708" alt="Screenshot 2026-05-15 152819" src="https://github.com/user-attachments/assets/0ee796af-e580-495c-913c-8a30ca3bc467" />
-
-
-<img width="1040" height="347" alt="image" src="https://github.com/user-attachments/assets/87b2801d-dd47-4761-825a-ea3d6610c969" />
+<img width="1189" height="990" alt="image" src="https://github.com/user-attachments/assets/d50aae9d-a0ff-45ea-9f6e-f6a027c9c2df" />
 
 # Results
-Thus the Modulation and Demodulation of PCM and DM is done using python.
+Thus PCM with modulation (quantised) and without signal modulation is obtained and the output is verified.
+Attach the output waveform
